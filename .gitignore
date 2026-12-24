@@ -1,0 +1,21 @@
+# macOS
+.DS_Store
+
+# Xcode 用户状态（不纳入版本库）
+*.xcuserstate
+*.xcuserdatad/
+xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+
+# 构建产物
+build/
+DerivedData/
+*.hmap
+*.ipa
+*.xcarchive
+*.dSYM.zip
+
+# Swift Package Manager
+.build/
+.swiftpm/
