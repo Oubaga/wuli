@@ -84,6 +84,86 @@ enum DateFormat {
     }
 }
 
+// MARK: - 使用时长显示方式
+
+/// 使用时长的显示方式：原始天数（365天）或按真实日历拆分（1年1天）。
+enum DayDisplayMode: String, CaseIterable, Identifiable {
+    case days        // 365天
+    case calendar    // 1年1天
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .days:     "纯天数"
+        case .calendar: "年月日"
+        }
+    }
+
+    var sample: String {
+        switch self {
+        case .days:     "365天"
+        case .calendar: "1年1天"
+        }
+    }
+}
+
+final class DisplaySettings: ObservableObject {
+    static let shared = DisplaySettings()
+
+    @Published var dayMode: DayDisplayMode {
+        didSet { UserDefaults.standard.set(dayMode.rawValue, forKey: "usageDayDisplayMode") }
+    }
+
+    private init() {
+        let raw = UserDefaults.standard.string(forKey: "usageDayDisplayMode") ?? DayDisplayMode.days.rawValue
+        dayMode = DayDisplayMode(rawValue: raw) ?? .days
+    }
+}
+
+/// 使用时长文本：按当前设置输出「365天」或「1年1天」。
+enum DayText {
+    /// 起始日到截止日按真实日历拆分，自动适配大小月与闰年。
+    /// 例：1月1日 → 2月4日 = 1月3天；闰年 367 天 = 1年1天。
+    static func calendarString(from start: Date, to end: Date) -> String {
+        let cal = Calendar.current
+        let comps = cal.dateComponents(
+            [.year, .month, .day],
+            from: cal.startOfDay(for: start),
+            to: cal.startOfDay(for: end)
+        )
+        let year = max(comps.year ?? 0, 0)
+        let month = max(comps.month ?? 0, 0)
+        let day = max(comps.day ?? 0, 0)
+
+        var parts: [String] = []
+        if year > 0 { parts.append("\(year)年") }
+        if month > 0 { parts.append("\(month)月") }
+        if day > 0 { parts.append("\(day)天") }
+        return parts.isEmpty ? "0天" : parts.joined()
+    }
+
+    static func string(days: Int, from start: Date, to end: Date, mode: DayDisplayMode) -> String {
+        guard days > 0 else { return "0天" }
+        switch mode {
+        case .days:     return "\(days)天"
+        case .calendar: return calendarString(from: start, to: end)
+        }
+    }
+}
+
+extension AssetItem {
+    /// 使用时长文本，跟随「我的 → 显示」中的设置。
+    var daysUsedText: String {
+        DayText.string(
+            days: daysUsed,
+            from: purchaseDate,
+            to: usageEndDate,
+            mode: DisplaySettings.shared.dayMode
+        )
+    }
+}
+
 /// 物品图标：二维平面手绘风 PNG，置于浅底圆角容器内，不使用写实照片。
 struct ItemIconView: View {
     let code: String

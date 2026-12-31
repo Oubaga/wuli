@@ -15,6 +15,7 @@ struct AssetDetailView: View {
 
     let item: AssetItem
 
+    @ObservedObject private var display = DisplaySettings.shared
     @State private var showEdit = false
     @State private var showDeleteConfirm = false
     @State private var showIconPicker = false
@@ -116,7 +117,7 @@ struct AssetDetailView: View {
                 } label: {
                     tag(Text(item.category.label), color: .blue)
                 }
-                tag(Text("\(item.daysUsed) 天"), color: .green)
+                tag(Text(item.daysUsedText), color: .green)
             }
 
             HStack(spacing: 12) {

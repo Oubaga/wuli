@@ -208,6 +208,7 @@ struct ProfileView: View {
     @Environment(\.modelContext) private var context
     @Query private var items: [AssetItem]
     @ObservedObject private var theme = ThemeManager.shared
+    @ObservedObject private var display = DisplaySettings.shared
 
     @State private var showImporter = false
     @State private var importMessage: String?
@@ -216,6 +217,22 @@ struct ProfileView: View {
 
     private var backupURL: URL? {
         BackupManager.backupURL
+    }
+
+    /// 时长显示效果的预览：优先用库内第一件物品的真实数据，无数据时用示例日期。
+    private var previewText: String {
+        if let sample = items.first {
+            return DayText.string(
+                days: sample.daysUsed,
+                from: sample.purchaseDate,
+                to: sample.usageEndDate,
+                mode: display.dayMode
+            )
+        }
+        let cal = Calendar.current
+        let start = cal.date(from: DateComponents(year: 2024, month: 1, day: 1)) ?? Date()
+        let end = cal.date(byAdding: .day, value: 34, to: start) ?? start
+        return DayText.string(days: 34, from: start, to: end, mode: display.dayMode)
     }
 
     var body: some View {
@@ -232,6 +249,29 @@ struct ProfileView: View {
                             }
                         }
                         .pickerStyle(.segmented)
+                    }
+                    .padding(18)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color(.systemBackground))
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
+
+                    // 显示
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("显示")
+                            .font(.headline)
+
+                        Toggle("使用时长按年月显示", isOn: Binding(
+                            get: { display.dayMode == .calendar },
+                            set: { display.dayMode = $0 ? .calendar : .days }
+                        ))
+
+                        Text("开启后按真实日历拆分，例如「1年1天」「1月3天」，自动适配大小月与闰年；关闭则显示「365天」。")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+
+                        Text("当前效果：\(previewText)")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
                     }
                     .padding(18)
                     .frame(maxWidth: .infinity, alignment: .leading)

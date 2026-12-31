@@ -255,6 +255,7 @@ struct HomeView: View {
 
 struct AssetCardView: View {
     let item: AssetItem
+    @ObservedObject private var display = DisplaySettings.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -273,10 +274,11 @@ struct AssetCardView: View {
             }
 
             HStack {
-                Text("已用 \(item.daysUsed) 天")
+                Text("已用 \(item.daysUsedText)")
                     .font(.caption)
                     .foregroundColor(.secondary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.75)
                 Spacer(minLength: 8)
                 Text(item.status.label)
                     .font(.caption2)

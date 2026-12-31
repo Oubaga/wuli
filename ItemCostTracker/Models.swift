@@ -222,10 +222,14 @@ final class AssetItem {
 
     // MARK: 计算属性
 
+    /// 使用截止日：使用中算到今天，退役/卖出算到退役日。
+    var usageEndDate: Date {
+        (status == .active) ? Date() : (retirementDate ?? Date())
+    }
+
     /// 已使用天数。使用中算到今天，退役/卖出算到退役日。
     var daysUsed: Int {
-        let end: Date = (status == .active) ? Date() : (retirementDate ?? Date())
-        let days = Calendar.current.dateComponents([.day], from: purchaseDate, to: end).day ?? 0
+        let days = Calendar.current.dateComponents([.day], from: purchaseDate, to: usageEndDate).day ?? 0
         return max(days, 0)
     }
 
